@@ -14,7 +14,7 @@ import com.becs.service_inventario.model.StockProducto;
 import com.becs.service_inventario.service.StockProductoService;
 
 @RestController
-@RequestMapping("/stock")
+@RequestMapping("/api/v1/stock")
 public class StockProductoController 
 {
     @Autowired
