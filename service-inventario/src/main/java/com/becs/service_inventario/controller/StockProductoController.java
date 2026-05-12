@@ -26,7 +26,7 @@ public class StockProductoController
         return stockProductoService.listarTodos();
     }
 
-    @GetMapping("/id")
+    @GetMapping("/{id}")
     public StockProducto buscarPorId(@PathVariable Long id)
     {
         return stockProductoService.buscarPorId(id); 
