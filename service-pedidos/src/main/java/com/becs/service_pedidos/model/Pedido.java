@@ -42,9 +42,6 @@ public class Pedido
 
     private String observacion;
 
-    @OneToOne(mappedBy = "pedido", cascade = CascadeType.ALL)
-    private DetallePedido detalle;
-
     @Transient
     private Object datosCliente;
 }

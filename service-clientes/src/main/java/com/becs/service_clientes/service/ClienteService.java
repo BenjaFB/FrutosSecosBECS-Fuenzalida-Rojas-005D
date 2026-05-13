@@ -2,16 +2,14 @@ package com.becs.service_clientes.service;
 
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import com.becs.service_clientes.model.Cliente;
 import com.becs.service_clientes.model.Direccion;
 import com.becs.service_clientes.repository.ClienteRepository;
 import com.becs.service_clientes.repository.DireccionRepository;
-
 import jakarta.transaction.Transactional;
+
 
 @Service
 public class ClienteService 

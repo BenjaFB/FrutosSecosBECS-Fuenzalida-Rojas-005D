@@ -18,7 +18,7 @@ import com.becs.service_clientes.service.ClienteService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/v1/clientes")
+@RequestMapping("/clientes")
 public class ClienteController 
 {
     @Autowired

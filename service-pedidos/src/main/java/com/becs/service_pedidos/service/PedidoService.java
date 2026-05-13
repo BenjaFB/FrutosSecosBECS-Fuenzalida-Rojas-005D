@@ -34,7 +34,7 @@ public class PedidoService
         {
             Object datosCliente = webClientBuilder.build()
                 .get()
-                .uri("http://localhost:8081/api/v1/clientes/" + pedido.getClienteId())
+                .uri("http://localhost:8081/clientes/" + pedido.getClienteId())
                 .retrieve()
                 .bodyToMono(Object.class)
                 .block();
@@ -72,7 +72,7 @@ public class PedidoService
             try {
                 Object cliente = webClientBuilder.build()
                     .get()
-                    .uri("http://localhost:8081/api/v1/clientes/" + pedido.getClienteId())
+                    .uri("http://localhost:8081/clientes/" + pedido.getClienteId())
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();
@@ -89,7 +89,7 @@ public class PedidoService
         if (detallePedido.getProductoId() != null) {
             Object datosProducto = webClientBuilder.build()
                 .get()
-                .uri("http://localhost:8082/api/v1/productos/" + detallePedido.getProductoId())
+                .uri("http://localhost:8082/productos/" + detallePedido.getProductoId())
                 .retrieve()
                 .bodyToMono(Object.class)
                 .block();
@@ -133,7 +133,7 @@ public class PedidoService
             try {
                 Object producto = webClientBuilder.build()
                     .get()
-                    .uri("http://localhost:8082/api/v1/productos/" + detallePedido.getProductoId())
+                    .uri("http://localhost:8082/productos/" + detallePedido.getProductoId())
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();

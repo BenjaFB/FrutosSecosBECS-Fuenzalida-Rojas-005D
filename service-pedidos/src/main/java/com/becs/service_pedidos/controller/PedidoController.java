@@ -16,7 +16,7 @@ import com.becs.service_pedidos.model.Pedido;
 import com.becs.service_pedidos.service.PedidoService;
 
 @RestController
-@RequestMapping("api/v1/pedidos")
+@RequestMapping("pedidos")
 public class PedidoController 
 {
     @Autowired
