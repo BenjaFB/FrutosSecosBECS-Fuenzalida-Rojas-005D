@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.becs.service_inventario.model.StockProducto;
 import com.becs.service_inventario.service.StockProductoService;
 
+import jakarta.validation.Valid;
+
 @RestController
-@RequestMapping("/api/v1/stock")
+@RequestMapping("/stock")
 public class StockProductoController 
 {
     @Autowired
@@ -26,14 +28,14 @@ public class StockProductoController
         return stockProductoService.listarTodos();
     }
 
-    @GetMapping("/id")
+    @GetMapping("/{id}")
     public StockProducto buscarPorId(@PathVariable Long id)
     {
         return stockProductoService.buscarPorId(id); 
     }
 
     @PostMapping
-    public StockProducto crear(@RequestBody StockProducto stockProducto)
+    public StockProducto crear(@Valid @RequestBody StockProducto stockProducto)
     {
         return stockProductoService.guardar(stockProducto);
     }

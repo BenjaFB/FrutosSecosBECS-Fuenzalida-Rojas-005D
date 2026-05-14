@@ -15,7 +15,7 @@ import com.becs.service_catalogo.repository.UnidadMedidaRepository;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/v1/medidas")
+@RequestMapping("productos/medidas")
 public class UnidadMedidaController 
 {
     @Autowired

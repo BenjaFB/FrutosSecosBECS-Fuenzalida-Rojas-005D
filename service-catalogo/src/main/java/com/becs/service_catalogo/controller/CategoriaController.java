@@ -15,7 +15,7 @@ import com.becs.service_catalogo.repository.CategoriaRepository;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/v1/categorias")
+@RequestMapping("/productos/categorias")
 public class CategoriaController 
 {
     @Autowired

@@ -7,6 +7,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Transient;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,10 +24,19 @@ public class DetallePedido
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long productoId; // referencia al catálogo, en otra BD
+    @NotNull(message = "Tiene que tener el ID del producto")
+    private Long productoId;
 
+    @NotNull(message = "La cantidad no puede estar vacia")
+    @PositiveOrZero(message = "No puede ser negativa")
     private Long cantidad;
+
+    @NotNull(message = "El precio unitario no puede estar vacio")
+    @Positive(message = "No puede ser 0")
     private Long precioUnitario;
+    
+    @NotNull(message = "El Subtotal no puede estar vacio")
+    @Positive(message = "No puede ser 0")
     private Long subtotal;
 
     @OneToOne

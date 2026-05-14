@@ -18,7 +18,7 @@ import com.becs.service_catalogo.service.ProductoService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/v1/productos")
+@RequestMapping("/productos")
 public class ProductoController 
 {
      @Autowired
