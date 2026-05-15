@@ -54,21 +54,13 @@ public class ClienteController
     @PutMapping("/{id}")
     public ResponseEntity<Cliente> actualizar(@PathVariable Long id, @RequestBody Cliente cliente) 
     {
-<<<<<<< HEAD
-        Cliente existente = clienteService.buscarporId(id).orElse(null);
-=======
+
         Cliente existente = clienteService.buscarClientePorId(id).orElse(null);
->>>>>>> 825359f935bb9652e7a3fb2f257d99ece2c4cb56
         if (existente == null) {
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
     cliente.setId(id);
-<<<<<<< HEAD
-    return new ResponseEntity<>(clienteService.guardar(cliente), HttpStatus.OK);
-    }
-
-=======
     return new ResponseEntity<>(clienteService.guardarCliente(cliente), HttpStatus.OK);
     }
->>>>>>> 825359f935bb9652e7a3fb2f257d99ece2c4cb56
+
 }
