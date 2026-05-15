@@ -54,7 +54,6 @@ public class ClienteController
     @PutMapping("/{id}")
     public ResponseEntity<Cliente> actualizar(@PathVariable Long id, @RequestBody Cliente cliente) 
     {
-
         Cliente existente = clienteService.buscarClientePorId(id).orElse(null);
         if (existente == null) {
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
