@@ -57,4 +57,37 @@ public class ProveedorService
     {
         contactoRepository.deleteById(id);
     }
+
+    @Transactional
+    public Proveedor actualizarProveedor(Long id, Proveedor proveedorActualizado) 
+    {
+    Proveedor existente = proveedorRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Proveedor no encontrado"));
+
+    existente.setRut(proveedorActualizado.getRut());
+    existente.setNombreEmpresa(proveedorActualizado.getNombreEmpresa());
+    existente.setRazonSocial(proveedorActualizado.getRazonSocial());
+    existente.setDireccion(proveedorActualizado.getDireccion());
+
+    if (proveedorActualizado.getContacto() == null) 
+    {
+        throw new RuntimeException("El proveedor tiene que tener un contacto");
+    }
+
+    Contacto contactoExistente;
+
+    if (existente.getContacto() != null) 
+    {
+        contactoExistente = existente.getContacto();
+    } 
+    else 
+    {
+        contactoExistente = new Contacto();
+    }
+    contactoExistente.setTelefono(proveedorActualizado.getContacto().getTelefono());
+    contactoExistente.setMail(proveedorActualizado.getContacto().getMail());
+    contactoExistente.setProveedor(existente);
+    existente.setContacto(contactoExistente);
+    return proveedorRepository.save(existente);
+}
 }

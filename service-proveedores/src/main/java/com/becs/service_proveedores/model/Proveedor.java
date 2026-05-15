@@ -32,7 +32,7 @@ public class Proveedor
     @NotBlank(message = "Tiene que tener una direccion de proveedor")
     private String direccion;
 
-    @NotNull(message = "El proveedo tiene que tener un contacto")
+    @NotNull(message = "El proveedor tiene que tener un contacto")
     @Valid
     @OneToOne(mappedBy = "proveedor", cascade = CascadeType.ALL)
     private Contacto contacto;

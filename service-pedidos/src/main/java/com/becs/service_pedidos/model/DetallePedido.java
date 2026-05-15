@@ -1,10 +1,12 @@
 package com.becs.service_pedidos.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
@@ -39,8 +41,8 @@ public class DetallePedido
     @Positive(message = "No puede ser 0")
     private Long subtotal;
 
-    @OneToOne
-    @JoinColumn(name = "pedido_id")
+    @OneToOne(mappedBy = "detallePedido")
+    @JsonIgnore
     private Pedido pedido;
 
     @Transient

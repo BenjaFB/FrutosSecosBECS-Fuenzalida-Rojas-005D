@@ -21,18 +21,28 @@ public class ClienteService
     private DireccionRepository direccionRepository;
 
     
-    public List<Cliente> listarTodos()
+    public List<Cliente> listarTodosClientes()
     {
         return clienteRepository.findAll();
     }
 
-    public Optional<Cliente> buscarporId(Long id)
+    public Optional<Cliente> buscarClientePorId(Long id)
     {
         return clienteRepository.findById(id);
     }
 
+    public Optional<Direccion> buscarDireccionporId(Long id)
+    {
+        return direccionRepository.findById(id);
+    }
+
+    public List<Direccion> listarTodasDirecciones()
+    {
+        return direccionRepository.findAll();
+    }
+
     @Transactional
-    public Cliente guardar(Cliente cliente) 
+    public Cliente guardarCliente(Cliente cliente) 
     {
         Direccion direccionFinal;
         if (cliente.getDireccion() == null)
@@ -66,4 +76,15 @@ public class ClienteService
         clienteRepository.deleteById(id);
     }
 
+
+    @Transactional
+    public Direccion guardarDireccion(Direccion direccion)
+    {
+        if (direccion == null) 
+        {
+            throw new RuntimeException("La dirección no puede estar vacía");
+        }
+
+    return direccionRepository.save(direccion);
+}
 }
