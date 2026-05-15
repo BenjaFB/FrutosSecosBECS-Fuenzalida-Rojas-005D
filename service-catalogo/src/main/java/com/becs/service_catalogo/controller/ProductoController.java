@@ -52,7 +52,7 @@ public class ProductoController
        return ResponseEntity.noContent().build();
 
      }
-
+     
      @PutMapping("/{id}")
      public ResponseEntity<Producto> actualizar(@PathVariable Long id, @Valid @RequestBody Producto producto) 
      {
