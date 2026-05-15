@@ -27,9 +27,19 @@ public class ProductoService
     @Autowired
     private UnidadMedidaRepository unidadMedidaRepository;
     
-    public List<Producto> listarTodos()
+    public List<Producto> listarProductos()
     {
         return productoRepository.findAll();
+    }
+
+    public List<Categoria> listarCategorias()
+    {
+        return categoriaRepository.findAll();
+    }
+
+    public List<UnidadMedida> listarMedidas()
+    {
+        return unidadMedidaRepository.findAll();
     }
 
     public Optional<Producto> buscarporId(Long id)

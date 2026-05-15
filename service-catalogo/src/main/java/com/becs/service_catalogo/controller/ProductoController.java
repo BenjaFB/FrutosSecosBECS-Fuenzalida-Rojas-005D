@@ -3,11 +3,13 @@ package com.becs.service_catalogo.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,9 +27,9 @@ public class ProductoController
      private ProductoService productoService;
 
      @GetMapping
-     public List<Producto> listar()
+     public List<Producto> listarProducts()
      {
-        return productoService.listarTodos();
+        return productoService.listarProductos();
      }
 
      @GetMapping("/{id}")
@@ -49,5 +51,20 @@ public class ProductoController
        productoService.eliminar(id);
        return ResponseEntity.noContent().build();
 
+     }
+
+     @PutMapping("/{id}")
+     public ResponseEntity<Producto> actualizar(@PathVariable Long id, @Valid @RequestBody Producto producto) 
+     {
+      Producto existente = productoService.buscarporId(id).orElse(null);
+
+      if (existente == null) 
+      {
+         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+      }
+
+      producto.setId(id);
+
+      return new ResponseEntity<>(productoService.guardar(producto), HttpStatus.OK);
      }
 }
