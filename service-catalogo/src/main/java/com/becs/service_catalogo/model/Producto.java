@@ -25,6 +25,7 @@ public class Producto
     @NotBlank(message = "El nombre no puede estar en blanco")
     private String nombre;
     private String descripcion;
+    @NotNull(message = "El producto tiene que tener precio")
     private Double precio;
 
     @NotNull(message = "El producto TIENE que tener una categoria")

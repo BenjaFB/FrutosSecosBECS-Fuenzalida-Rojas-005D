@@ -16,7 +16,7 @@ import com.becs.service_pedidos.model.DetallePedido;
 import com.becs.service_pedidos.service.PedidoService;
 
 @RestController
-@RequestMapping("/api/v1/detalles")
+@RequestMapping("/pedidos/detalles")
 public class DetallePedidoController 
 {
     @Autowired
@@ -48,4 +48,6 @@ public class DetallePedidoController
     {
         return ResponseEntity.ok(pedidoService.guardarDetalle(detallePedido));
     }
+
+    
 }

@@ -2,13 +2,16 @@ package com.becs.service_pedidos.model;
 
 import java.time.LocalDate;
 
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Transient;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -42,9 +45,12 @@ public class Pedido
 
     private String observacion;
 
-    @OneToOne(mappedBy = "pedido", cascade = CascadeType.ALL)
-    private DetallePedido detalle;
+    @Valid
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "detalle_pedido_id")
+    private DetallePedido detallePedido;
 
+    
     @Transient
     private Object datosCliente;
 }

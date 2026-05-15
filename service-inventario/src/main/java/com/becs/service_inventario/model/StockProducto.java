@@ -5,7 +5,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
@@ -22,18 +22,18 @@ public class StockProducto
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    @NotBlank(message = "Tiene que colocar el ID del producto")
+    @NotNull(message = "Tiene que colocar el ID del producto")
     private Long productoId;
 
-    @NotBlank(message = "La cantidad no puede ser nula")
+    @NotNull(message = "La cantidad no puede ser nula")
     @PositiveOrZero(message = "La cantidad no puede ser negativa")
     private Long cantidad;
 
-    @NotBlank(message = "Tiene que tener stock minimo")
+    @NotNull(message = "Tiene que tener stock minimo")
     @PositiveOrZero(message = "El stock minimo no puede ser negativo")
     private Long stockMinimo;
 
-    @NotBlank(message = "Tiene que tener stock maximo")
+    @NotNull(message = "Tiene que tener stock maximo")
     @Positive(message = "El stock maximo tiene que ser mayor a 0")
     private Long stockMaximo;
 
