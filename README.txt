@@ -44,8 +44,9 @@ Spring Web
 Validation
 Spring Reactive Web
 Spring Cloud Gateway (con modificaciones en el pom.xml)
-🗄️ Bases de Datos
 
+
+🗄️ Bases de Datos
 Cada microservicio posee su propia base de datos independiente.
 
 Base de Datos	Microservicio
@@ -54,3 +55,92 @@ db_catalogo	service-catalogo
 db_inventario	service-inventario
 db_pedidos	service-pedidos
 db_proveedores	service-proveedores
+
+🌐 Endpoints por Microservicio
+
+📌 API Gateway
+URL: http://localhost:9090
+
+📌 Service Clientes
+URL: http://localhost:8081
+
+Endpoints:
+- GET /clientes
+- GET /clientes/{id}
+- POST /clientes
+- PUT /clientes/{id}
+- DELETE /clientes/{id}
+
+- GET /direcciones
+- GET /direcciones/{id}
+- POST /direcciones
+- PUT /direcciones/{id}
+- DELETE /direcciones/{id}
+
+---
+
+📌 Service Catálogo
+URL: http://localhost:8082
+
+Endpoints:
+- GET /productos
+- GET /productos/{id}
+- POST /productos
+- PUT /productos/{id}
+- DELETE /productos/{id}
+
+- GET /productos/categorias
+- GET /productos/categorias/{id}
+- POST /productos/categorias
+- PUT /productos/categorias/{id}
+- DELETE /productos/categorias/{id}
+
+- GET /productos/medidas
+- GET /productos/medidas/{id}
+- POST /productos/medidas
+- PUT /productos/medidas/{id}
+- DELETE /productos/medidas/{id}
+
+---
+
+📌  Service Inventario
+URL: http://localhost:8083
+
+Endpoints:
+- GET /inventario
+- GET /inventario/{id}
+- POST /inventario
+- PUT /inventario/{id}
+- DELETE /inventario/{id}
+
+---
+
+📌 Service Proveedores
+URL: http://localhost:8084
+
+Endpoints:
+- GET /proveedores
+- GET /proveedores/{id}
+- POST /proveedores
+- PUT /proveedores/{id}
+- DELETE /proveedores/{id}
+
+---
+
+📌 Service Pedidos
+URL: http://localhost:8085
+
+Endpoints:
+- GET /pedidos
+- GET /pedidos/{id}
+- POST /pedidos
+- PUT /pedidos/{id}
+- DELETE /pedidos/{id}
+
+- GET /pedidos/detalles
+- GET /pedidos/detalles/{id}
+- POST /pedidos/detalles
+- PUT /pedidos/detalles/{id}
+- DELETE /pedidos/detalles/{id}
+
+
