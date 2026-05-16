@@ -60,6 +60,17 @@ db_proveedores	service-proveedores
 
 📌 API Gateway
 URL: http://localhost:9090
+Endpoints:
+http://localhost:9090/productos/categorias
+http://localhost:9090/productos/medidas
+http://localhost:9090/productos
+http://localhost:9090/clientes
+http://localhost:9090/clientes/direcciones
+http://localhost:9090/stock
+http://localhost:9090/pedidos
+http://localhost:9090/pedidos/detalles
+http://localhost:9090/proveedores
+
 
 📌 Service Clientes
 URL: http://localhost:8081
