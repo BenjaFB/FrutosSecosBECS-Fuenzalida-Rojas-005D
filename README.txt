@@ -219,9 +219,6 @@ JSON
   "stockMaximo": 35000
 }
 
-🧪 Eliminar stock
-DELETE /stock/{id}
-
 ---
 
 🌐 4. Service Proveedores
