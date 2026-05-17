@@ -107,14 +107,10 @@ POST /clientes
     "referencia": "Casa de esquina con reja verde"
   }
 }
-
 🧪 Listar clientes
 GET /clientes
-
 🧪 Buscar cliente por ID
 GET /clientes/{id}
-
-
 🧪 Actualizar cliente
 PUT /clientes/{id}
 JSON:
@@ -131,7 +127,6 @@ JSON:
     "referencia": "Departamento 305"
   }
 }
-
 🧪 Eliminar cliente
 DELETE /clientes/{id}
 
@@ -140,8 +135,6 @@ DELETE /clientes/{id}
 🌐 2. Service Catálogo
 URL:http://localhost:8082/productos
 Gateway:http://localhost:9090/productos
-
-
 🧪 Crear categoría
 POST /productos/categorias
 {
@@ -156,8 +149,6 @@ JSON:
   "nombre": "Bolsa 500 gramos Test 01",
   "abreviatura": "500g-T01"
 }
-
-
 🧪 Crear producto
 > Para este ejemplo se usan `categoria.id = 1` y `unidadMedida.id = 2`, que ya existen en la base de datos. También se pueden reemplazar por los ID creados en los pasos anteriores.
 POST /productos
@@ -176,9 +167,7 @@ JSON:
 
 🧪 Listar productos
 GET /productos
-
 GET /productos/{id}
-
 🧪 Actualizar producto
 PUT /productos/{id}
 JSON:
@@ -193,7 +182,6 @@ JSON:
     "id": 2
   }
 }
-
 🧪 Eliminar producto
 DELETE /productos/{id}
 
@@ -208,7 +196,6 @@ Para crear stock, debe existir previamente el producto indicado en `productoId`.
 Se puede usar un producto ya existente, por ejemplo `productoId = 3`, o el ID del producto creado en Service Catálogo.
 
 🧪 Crear stock de producto
-
 POST /stock
 JSON
 {
@@ -220,10 +207,8 @@ JSON
 
 🧪 Listar stock
 GET /stock
-
 🧪 Buscar stock por ID
 GET /stock/{id}
-
 🧪 Actualizar stock
 PUT /stock/{id}
 JSON
@@ -245,7 +230,6 @@ URL:http://localhost:8084
 GATEWAY: http://localhost:9090/proveedores
 
 🧪 Crear proveedor
-
 POST /proveedores
 JSON
 {
@@ -258,17 +242,11 @@ JSON
     "mail": "ventas.semillasnorte.test01@email.com"
   }
 }
-
 🧪 Listar proveedores
-
 GET /proveedores
-
 🧪 Buscar proveedor por ID
 GET /proveedores/{id}
-
-
 🧪 Actualizar proveedor
-
 PUT /proveedores/{id}
 JSON
 {
@@ -283,7 +261,6 @@ JSON
 }
 
 🧪 Eliminar proveedor
-
 DELETE /proveedores/{id}
 
 ---
@@ -301,7 +278,6 @@ GATEWAY: http://localhost:9090/pedidos
 > * `productoId = 2`
 
 🧪 Crear pedido con detalle
-
 POST /pedidos
 JSON
 {
@@ -320,15 +296,10 @@ JSON
 }
 
 🧪 Listar pedidos
-
 GET /pedidos
-
 🧪 Buscar pedido por ID
-
 GET /pedidos/{id}
-
 🧪 Actualizar pedido
-
 PUT /pedidos/{id}
 JSON
 {
@@ -347,5 +318,4 @@ JSON
 }
 
 🧪 Eliminar pedido
-
 DELETE /pedidos/{id}
