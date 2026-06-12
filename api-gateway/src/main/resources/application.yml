@@ -1,33 +1,92 @@
 server:
-    port: 9090
+  port: 9090
+
 spring:
-    application:
-        name: api-gateway
-    cloud:
-        gateway:
-            routes:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # --- CONFIGURACIÓN DE CORS GLOBAL ---
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:9090" # Permite al propio Swagger del gateway
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
 
-              - id: clientes-service
-                uri: http://localhost:8081
-                predicates:
-                    - Path=/clientes/**
+      # --- ENRUTAMIENTO DE MICROSERVICIOS ---
+      routes:
+        - id: clientes-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/clientes/**, /clientes/direcciones/**
 
-              - id: catalogo-service
-                uri: http://localhost:8082
-                predicates:
-                    - Path=/productos/**
+        - id: clientes-docs
+          uri: http://localhost:8081
+          predicates:
+            - Path=/clientes-service/v3/api-docs
 
-              - id: inventario-service
-                uri: http://localhost:8083
-                predicates:
-                    - Path=/stock/**
+        - id: catalogo-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/productos/**, /productos/categorias/**, /productos/medidas/**
 
-              - id: proveedor-service
-                uri: http://localhost:8084
-                predicates:
-                    - Path=/proveedores/**
+        - id: catalogo-docs
+          uri: http://localhost:8082
+          predicates:
+            - Path=/catalogo-service/v3/api-docs
 
-              - id: pedido-service
-                uri: http://localhost:8085
-                predicates:
-                    - Path=/pedidos/**
+        - id: inventario-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/stock/**
+
+        - id: inventario-docs
+          uri: http://localhost:8083
+          predicates:
+            - Path=/inventario-service/v3/api-docs
+
+        - id: proveedores-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/proveedores/**
+
+        - id: proveedores-docs
+          uri: http://localhost:8084
+          predicates:
+            - Path=/proveedores-service/v3/api-docs
+
+        - id: pedidos-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/pedidos/**, /pedidos/detalles/**
+
+        - id: pedidos-docs
+          uri: http://localhost:8085
+          predicates:
+            - Path=/pedidos-service/v3/api-docs
+
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+
+# --- CONFIGURACIÓN DE SWAGGER CENTRALIZADO ---
+springdoc:
+  swagger-ui:
+    urls:
+      - name: Servicio Clientes
+        url: /clientes-service/v3/api-docs
+      - name: Servicio Catálogo
+        url: /catalogo-service/v3/api-docs
+      - name: Servicio Inventario
+        url: /inventario-service/v3/api-docs
+      - name: Servicio Proveedores
+        url: /proveedores-service/v3/api-docs
+      - name: Servicio Pedidos
+        url: /pedidos-service/v3/api-docs
