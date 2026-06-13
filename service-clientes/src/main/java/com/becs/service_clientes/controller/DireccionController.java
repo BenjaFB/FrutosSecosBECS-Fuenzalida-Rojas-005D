@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,33 +17,41 @@ import org.springframework.web.bind.annotation.RestController;
 import com.becs.service_clientes.model.Direccion;
 import com.becs.service_clientes.service.ClienteService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/clientes/direcciones")
+@Tag(name = "Direcciones", description = "Operaciones relacionadas a las direcciones")
+@CrossOrigin(origins = "*") 
 public class DireccionController 
 {
     @Autowired
     private ClienteService clienteService;
 
+    @Operation(summary = "Obtener todos las direcciones", description = "Retorna una lista con todss las direcciones")
     @GetMapping
     public List<Direccion> listar()
     {
         return clienteService.listarTodasDirecciones();
     }
 
+    @Operation(summary = "Obtener la direccion por el id", description = "Va a retornar una direccion especifica")
     @GetMapping("/{id}")
     public ResponseEntity<Direccion>  buscarPorId(@Valid @PathVariable Long id)
     {
         return clienteService.buscarDireccionporId(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
+    @Operation(summary = "Publicar una nueva direccion", description = "Guarda una nueva direccion en la base de datos")
     @PostMapping
     public ResponseEntity<Direccion> crear(@Valid @RequestBody  Direccion direccion)
     {
         return ResponseEntity.ok(clienteService.guardarDireccion(direccion));
     }
 
+    @Operation(summary = "Actualizar la direccion por el id", description = "Va a retornar una direccion especifica actualizada")
     @PutMapping("/{id}")
     public ResponseEntity<Direccion> actualizar(@PathVariable Long id, @RequestBody Direccion direccion)
     {
