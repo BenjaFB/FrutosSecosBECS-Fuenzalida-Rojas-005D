@@ -38,14 +38,14 @@ public class Pagos
 
     @NotNull(message = "Tiene que colocar el id del pedido")
     @Schema(description = "ID del metodo de pago seleccionado para pagar", example = "1")
-    private Long idMetodo;
+    @ManyToOne
+    @JoinColumn(name = "metodo_id")
+    private MetodoPago metodo;
 
     @Schema(description = "Datos detallados del pedido cargados via WebClient", accessMode = Schema.AccessMode.READ_ONLY)
     @Transient
     private Object datosPedido;
 
-    @ManyToOne
-    @JoinColumn(name = "metodo_id")
-    private MetodoPago metodo;
+
 
 }
