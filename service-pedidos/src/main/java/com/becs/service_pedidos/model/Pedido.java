@@ -57,7 +57,7 @@ public class Pedido
     @JoinColumn(name = "detalle_pedido_id")
     private DetallePedido detallePedido;
 
-    @Schema(description = "Datos detallados del cliente, se cargan via webClien" , accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "Datos detallados del cliente, se cargan via webClient" , accessMode = Schema.AccessMode.READ_ONLY)
     @Transient
     private Object datosCliente;
 }
