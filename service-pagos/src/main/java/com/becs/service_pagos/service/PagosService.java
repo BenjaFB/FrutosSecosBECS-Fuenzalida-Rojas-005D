@@ -35,7 +35,7 @@ public class PagosService
 
     public Optional<Pagos> buscarPagoPorId(Long id)
     {
-        return pagosRepository.findById(id);
+        return pagosRepository.findById(id).map(this::obtenerDatosPedido);
     }
 
     public Optional<MetodoPago> buscarMetodoPagoPorId(Long id)
@@ -50,10 +50,115 @@ public class PagosService
 
     private Pagos obtenerDatosPedido(Pagos pago)
     {
-        if(pago.getIdPedido() != null){
+        if (pago.getIdPedido() != null) 
+        {
             try {
-                Object Pedido = webClientBuilder.build().get().uri(null)
+                Object pedido = webClientBuilder.build()
+                    .get()
+                    .uri("http://localhost:8085/pedidos/" + pago.getIdPedido())
+                    .retrieve()
+                    .bodyToMono(Object.class)
+                    .block();
+                pago.setDatosPedido(pedido);
+            } catch (Exception e) {
+                pago.setDatosPedido("Información del cliente no disponible");
             }
         }
+        return pago;
     }
+
+    public void eliminarPago(Long id)
+    {
+        pagosRepository.deleteById(id);
+    }
+
+    public void eliminarMetodo(Long id)
+    {
+        metodoPagoRepository.deleteById(id);
+    }
+
+    @Transactional
+    public Pagos guardarPago(Pagos pago)
+    {
+        MetodoPago metodoPagoFinal;
+        if (pago.getMetodo() == null)
+        {
+            throw new RuntimeException("El pago debe tener un metodo asociado");
+        }
+        if(pago.getMetodo().getId() != null)
+        {
+            metodoPagoFinal = metodoPagoRepository.findById(pago.getMetodo().getId()).orElseThrow(() -> new RuntimeException("Metodo no encontrado"));
+        }
+        else
+        {
+            MetodoPago metodoRecibido = pago.getMetodo();
+
+            metodoPagoFinal = metodoPagoRepository
+                .findByNombreIgnoreCase(metodoRecibido.getNombre())
+                .orElseGet(() -> metodoPagoRepository.save(metodoRecibido));
+        }
+        pago.setMetodo(metodoPagoFinal);
+        if (pago.getIdPedido()!= null)
+        {
+            Object datosPedido = webClientBuilder.build()
+            .get()
+            .uri("http://localhost:8085/pedidos/" + pago.getIdPedido())
+            .retrieve()
+            .bodyToMono(Object.class)
+            .block();
+            if(datosPedido == null)
+            {
+                throw new RuntimeException("Pedido no encontrado");
+            }
+            pago.setDatosPedido(datosPedido);
+        }
+        return pagosRepository.save(pago);
+    }
+
+    @Transactional
+    public MetodoPago guardarMetodo(MetodoPago metodoPago)
+    {
+        if(metodoPagoRepository.existsByNombreIgnoreCase(metodoPago.getNombre()))
+        {
+            throw new RuntimeException("Este metodo de pago ya existe");
+        }
+        if(metodoPago.getNombre() == null)
+        {
+            throw new RuntimeException("El metodo tiene que tener un nombre");
+        }
+        return metodoPagoRepository.save(metodoPago);
+    }
+
+   /*  @Transactional
+    public Pagos actualizarPago(Long id, Pagos pagoActualizado)
+    {
+        //Revisar Pago
+        Pagos existente = pagosRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException("Pago no encontrado"));
+
+        if(pagoActualizado.getMetodo()== null)
+            throw new RuntimeException("El pago debe tener un metodo de pago");
+        existente.setIdPedido(pagoActualizado.getIdPedido());
+        existente.setMonto(pagoActualizado.getMonto());
+        
+        if(pagoActualizado.getMetodo()== null)
+            throw new RuntimeException("El pago tiene que tener un metodo de pago");
+
+        MetodoPago metodoPago = pagoActualizado.getMetodo();
+
+        MetodoPago metodoPagoExistente;
+        
+        if(existente.getMetodo()!= null)
+        {
+            metodoPagoExistente = existente.getMetodo();
+        }
+        else
+        {
+            metodoPagoExistente = new MetodoPago();
+        }
+        metodoPagoExistente.setDescripcion(metodoPago.getDescripcion());
+        metodoPagoExistente.setNombre(metodoPago.getNombre());
+        existente.setMetodo(metodoPagoExistente);
+        return pagosRepository.save(existente);
+    }*/
 }
