@@ -74,7 +74,8 @@
             "mainClass": "com.becs.service_promociones.ServicePromocionesApplication",
             "projectName": "service-promociones",
             "args": "",
-            "envFile": "${workspaceFolder}/.env"
+            "envFile": "${workspaceFolder}/.env",
+            "vmArgs": " -Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=51722 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dspring.jmx.enabled=true -Djava.rmi.server.hostname=localhost -Dspring.application.admin.enabled=true -Dspring.boot.project.name=service-promociones"
         },
         {
             "type": "java",
@@ -83,6 +84,17 @@
             "cwd": "${workspaceFolder}",
             "mainClass": "com.becs.service_pagos.ServicePagosApplication",
             "projectName": "service-pagos",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env",
+            "vmArgs": " -Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.port=64372 -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dspring.jmx.enabled=true -Djava.rmi.server.hostname=localhost -Dspring.application.admin.enabled=true -Dspring.boot.project.name=service-pagos"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-ServiceStaffApplication<service-staff>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.becs.service_staff.ServiceStaffApplication",
+            "projectName": "service-staff",
             "args": "",
             "envFile": "${workspaceFolder}/.env"
         }
