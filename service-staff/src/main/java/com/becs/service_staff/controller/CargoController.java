@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/empleados/cargos")
+@CrossOrigin(origins = "*")
 public class CargoController {
     @Autowired
     private  EmpleadoService empleadoService;
