@@ -108,6 +108,16 @@
             "projectName": "service-compras",
             "args": "",
             "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-ServiceComprasApplication<service-compras>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.becs.service_compras.ServiceComprasApplication",
+            "projectName": "service-compras",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
         }
     ]
 }
