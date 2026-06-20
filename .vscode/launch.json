@@ -118,6 +118,16 @@
             "projectName": "service-compras",
             "args": "",
             "envFile": "${workspaceFolder}/.env"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-ServiceUsuariosAuthApplication<service-usuarios-auth>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.becs.service_usuarios_auth.ServiceUsuariosAuthApplication",
+            "projectName": "service-usuarios-auth",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
         }
     ]
 }
