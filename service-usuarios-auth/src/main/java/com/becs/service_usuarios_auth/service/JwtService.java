@@ -18,6 +18,8 @@ public class JwtService
     private String secreto;
     public String generarToken(String username, List<String> roles)
     {
+        
+
         long dosHorasMilisegundos = 1000L * 60 * 60 * 2;
         return Jwts.builder()
         .setSubject(username)

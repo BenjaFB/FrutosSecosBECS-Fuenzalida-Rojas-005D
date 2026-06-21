@@ -28,6 +28,12 @@ spring:
           uri: http://localhost:8090
           predicates:
             - Path=/auth/**
+        - id: auth-admin-service
+          uri: http://localhost:8090
+          predicates:
+            - Path=/admin/**
+          filters:
+            - AuthenticationFilter
         
         - id: clientes-service
           uri: http://localhost:8081

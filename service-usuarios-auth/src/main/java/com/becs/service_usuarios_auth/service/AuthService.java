@@ -1,8 +1,11 @@
 package com.becs.service_usuarios_auth.service;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -49,5 +52,19 @@ public class AuthService
         }
         throw new RuntimeException("Credenciales Invalidas");
         
+    }
+
+    public List<Usuario> listarUsuarios()
+    {
+        return usuarioRepository.findAll();
+    }
+
+    //Metodo para obtener autorizacion
+    private Collection<? extends GrantedAuthority> obtenerAutorizacion(Usuario usuario)
+    {
+        return usuario.getRoles()
+                .stream()
+                .map(rol -> new SimpleGrantedAuthority("ROLE_"+rol.getNombreRol()))
+                .toList();
     }
 }

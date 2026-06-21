@@ -35,7 +35,7 @@ public class AuthenticationFilter extends AbstractGatewayFilterFactory<Authentic
             String authHeader = exchange.getRequest().getHeaders().getFirst(org.springframework.http.HttpHeaders.AUTHORIZATION);
 
             //2 Validar que exista y tenga formato "bearer"
-            if(authHeader == null || !authHeader.startsWith("Bearer"))
+            if(authHeader == null || !authHeader.startsWith("Bearer "))
             {
                 return onError(exchange, "Token faltante o formato invalido", HttpStatus.UNAUTHORIZED);
             }

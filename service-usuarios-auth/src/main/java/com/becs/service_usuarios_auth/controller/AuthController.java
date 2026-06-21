@@ -22,6 +22,8 @@ public class AuthController
 {
     @Autowired
     private AuthService authService;
+
+    
     @Operation(summary = "Registrar un nuevo usuario", description = "Guarda el usuario con password encriptada")
     @PostMapping("/registrar")
     public ResponseEntity<String> registrar(@RequestBody Usuario usuario)
