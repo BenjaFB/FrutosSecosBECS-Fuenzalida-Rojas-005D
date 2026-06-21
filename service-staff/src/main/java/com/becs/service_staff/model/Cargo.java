@@ -6,7 +6,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -22,7 +21,6 @@ public class Cargo {
     @Schema(description = "ID unico autoincremental" , example = "1")
     private Long id;
 
-    @NotBlank(message = "El nombre del cargo es obligatorio")
     @Column(nullable = false, unique = true)
     @Schema(description = "Nombre del cargo" , example = "Supervisor")
     private String nombre;

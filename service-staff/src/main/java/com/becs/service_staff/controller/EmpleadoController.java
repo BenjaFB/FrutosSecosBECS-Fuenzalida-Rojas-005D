@@ -11,10 +11,12 @@ import com.becs.service_staff.model.Empleado;
 import com.becs.service_staff.service.EmpleadoService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/empleados")
+@Tag(name = "Empleados", description = "Operaciones relacionadas a los empleados y staff general")
 @CrossOrigin(origins = "*")
 public class EmpleadoController 
 {
