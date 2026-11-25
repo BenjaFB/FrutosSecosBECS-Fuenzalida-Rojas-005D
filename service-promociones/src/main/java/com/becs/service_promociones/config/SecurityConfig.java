@@ -39,29 +39,27 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/promociones/**"
-                        ).hasAnyAuthority(
-                                "CLIENTE", "STAFF", "ADMIN", "OWNER"
-                        )
+                                "/api/v1/promociones/**"
+                        ).hasAnyAuthority("CLIENTE", "ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/promociones/**"
-                        ).hasAnyAuthority("STAFF", "ADMIN", "OWNER")
+                                "/api/v1/promociones/**"
+                        ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.PUT,
-                                "/promociones/**"
-                        ).hasAnyAuthority("STAFF", "ADMIN", "OWNER")
+                                "/api/v1/promociones/**"
+                        ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.PATCH,
-                                "/promociones/**"
-                        ).hasAnyAuthority("STAFF", "ADMIN", "OWNER")
+                                "/api/v1/promociones/**"
+                        ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.DELETE,
-                                "/promociones/**"
+                                "/api/v1/promociones/**"
                         ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .anyRequest().authenticated()

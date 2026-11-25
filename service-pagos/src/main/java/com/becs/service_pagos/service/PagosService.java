@@ -55,7 +55,7 @@ public class PagosService
             try {
                 Object pedido = webClientBuilder.build()
                     .get()
-                    .uri("http://localhost:8085/pedidos/" + pago.getIdPedido())
+                    .uri("http://localhost:8085/api/v1/pedidos/" + pago.getIdPedido())
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();
@@ -102,7 +102,7 @@ public class PagosService
         {
             Object datosPedido = webClientBuilder.build()
             .get()
-            .uri("http://localhost:8085/pedidos/" + pago.getIdPedido())
+            .uri("http://localhost:8085/api/v1/pedidos/" + pago.getIdPedido())
             .retrieve()
             .bodyToMono(Object.class)
             .block();

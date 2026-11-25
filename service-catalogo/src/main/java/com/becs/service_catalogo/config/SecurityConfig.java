@@ -40,26 +40,26 @@ public class SecurityConfig
 
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/productos/**"
+                                "/api/v1/productos/**"
                         ).permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/productos/**"
-                        ).hasAnyAuthority("STAFF", "ADMIN", "OWNER")
+                                "/api/v1/productos/**"
+                        ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.PUT,
-                                "/productos/**"
-                        ).hasAnyAuthority("STAFF", "ADMIN", "OWNER")
+                                "/api/v1/productos/**"
+                        ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.PATCH,
-                                "/productos/**"
-                        ).hasAnyAuthority("STAFF", "ADMIN", "OWNER")
+                                "/api/v1/productos/**"
+                        ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.DELETE,
-                                "/productos/**"
+                                "/api/v1/productos/**"
                         ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .anyRequest().authenticated()

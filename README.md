@@ -121,26 +121,39 @@ La validación ocurre en **dos capas**:
 1. **API Gateway** (`AuthenticationFilter`): filtro propio de Spring Cloud Gateway que revisa que exista el header `Authorization: Bearer <token>` y valida la firma/expiración del JWT antes de enrutar la petición. Si falta o es inválido, responde `401` sin llegar al microservicio.
 2. **Cada microservicio de dominio**: actúa como **OAuth2 Resource Server** (`NimbusJwtDecoder` + `JwtAuthenticationConverter`) y aplica sus propias reglas de autorización por método HTTP y rol, usando el claim `roles` del token.
 
-Las rutas de Swagger/OpenAPI (`/swagger-ui/**`, `/v3/api-docs/**`) y las rutas `/auth/**` están siempre con `permitAll()`.
+Las rutas de Swagger/OpenAPI (`/swagger-ui/**`, `/v3/api-docs/**`) y las rutas `/api/v1/auth/**` están siempre con `permitAll()`.
 
 ### Matriz de permisos por rol y método HTTP
 
+Roles del sistema según la pauta: **Administrador** = `ADMIN` / `OWNER` (acceso total), **Vendedor** = `STAFF` (solo ve productos y pedidos), **Cliente** = `CLIENTE` (solo la tienda).
+
 | Recurso | GET | POST | PUT/PATCH | DELETE |
 |---|---|---|---|---|
-| `/productos/**` (catálogo) | Público | STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | ADMIN, OWNER |
-| `/clientes/**` | STAFF, ADMIN, OWNER | CLIENTE, STAFF, ADMIN, OWNER | CLIENTE, STAFF, ADMIN, OWNER | ADMIN, OWNER |
-| `/stock/**` (inventario) | STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | ADMIN, OWNER |
-| `/proveedores/**` | STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | ADMIN, OWNER |
-| `/pedidos/**` | CLIENTE, STAFF, ADMIN, OWNER | CLIENTE, STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | ADMIN, OWNER |
-| `/compras/**` | STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | ADMIN, OWNER |
-| `/empleados/**` (staff) | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER |
-| `/pagos/**` | CLIENTE, STAFF, ADMIN, OWNER | CLIENTE, STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | ADMIN, OWNER |
-| `/promociones/**` | CLIENTE, STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | STAFF, ADMIN, OWNER | ADMIN, OWNER |
-| `/admin/usuarios` | ADMIN, OWNER | — | — | — |
+| `/api/v1/productos/**` (catálogo) | Público | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER |
+| `/api/v1/clientes` (listado) y `/api/v1/clientes/direcciones/**` | ADMIN, OWNER | CLIENTE, ADMIN, OWNER | CLIENTE, ADMIN, OWNER | ADMIN, OWNER |
+| `/api/v1/clientes/{id}` y `/api/v1/clientes/buscar?mail=` | CLIENTE *(solo el suyo)*, STAFF, ADMIN, OWNER | — | CLIENTE *(solo el suyo)*, ADMIN, OWNER | ADMIN, OWNER |
+| `/api/v1/pedidos/**` | STAFF, ADMIN, OWNER | CLIENTE, ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER |
+| `/api/v1/stock/**` (inventario) | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER |
+| `/api/v1/proveedores/**` | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER |
+| `/api/v1/compras/**` | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER |
+| `/api/v1/empleados/**` (staff) | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER |
+| `/api/v1/pagos/**` | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER |
+| `/api/v1/promociones/**` | CLIENTE, ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER | ADMIN, OWNER |
+| `/api/v1/admin/usuarios` | ADMIN, OWNER | — | — | — |
 
-> El catálogo de productos es el único recurso con lectura (`GET`) 100% pública, por eso es también el único servicio sin `AuthenticationFilter` aplicado a nivel de Gateway (igual exige JWT válido para `POST`/`PUT`/`DELETE` a nivel del propio microservicio).
+> `STAFF` conserva `GET` sobre un cliente individual porque, al ver un pedido, `service-pedidos` consulta los datos del cliente reenviando el token del vendedor. No puede listar todos los clientes.
+>
+> Un `CLIENTE` solo accede a su propia ficha: `service-clientes` compara el claim `correo` del token con el correo del cliente y responde `403` si no coinciden.
 
----
+### Registro de usuarios
+
+`POST /api/v1/auth/registrar` crea siempre usuarios con rol `CLIENTE`: los roles enviados en la petición se ignoran, para que nadie pueda registrarse como administrador. Valida usuario y correo únicos (`409`) y contraseña de al menos 6 caracteres (`400`). Los roles `STAFF`, `ADMIN` y `OWNER` se asignan directamente en `db_seguridad`.
+
+El JWT incluye los claims `sub` (usuario), `roles` y `correo`. Las respuestas de usuarios nunca incluyen la contraseña.
+
+### Token entre microservicios
+
+Cuando un servicio llama a otro con WebClient (por ejemplo, `pedidos` → `clientes`), reenvía automáticamente el header `Authorization` de la petición original (`config/TokenRelayConfig` en inventario, pedidos, pagos, compras y promociones). Así el servicio consultado aplica sus reglas con el rol de quien hizo la petición.
 
 ## 🌐 Endpoints por microservicio
 
@@ -149,81 +162,81 @@ Todas las rutas se consumen a través del Gateway: `http://localhost:9090/...`
 ### 🔑 Autenticación — `service-usuarios-auth` (8090)
 | Método | Ruta | Rol requerido |
 |---|---|---|
-| POST | `/auth/registrar` | Público |
-| POST | `/auth/login` | Público |
-| GET | `/admin/usuarios` | ADMIN, OWNER |
+| POST | `/api/v1/auth/registrar` | Público |
+| POST | `/api/v1/auth/login` | Público |
+| GET | `/api/v1/admin/usuarios` | ADMIN, OWNER |
 
 ### 👤 Clientes — `service-clientes` (8081)
 Entidades: `Cliente` (nombre, apellido, telefono, mail, fechaRegistro, direccion), `Direccion` (direccion, comuna, region, referencia)
 
 | Método | Ruta |
 |---|---|
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/clientes` |
-| GET / GET {id} / POST / PUT {id} | `/clientes/direcciones` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/clientes` |
+| GET / GET {id} / POST / PUT {id} | `/api/v1/clientes/direcciones` |
 
 ### 📦 Catálogo — `service-catalogo` (8082)
 Entidades: `Producto` (nombre, descripcion, precio, categoria, unidadMedida), `Categoria` (nombre, descripcion), `UnidadMedida` (nombre, abreviatura)
 
 | Método | Ruta |
 |---|---|
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/productos` |
-| GET / POST / PUT {id} | `/productos/categorias` |
-| GET / POST / PUT {id} | `/productos/medidas` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/productos` |
+| GET / POST / PUT {id} | `/api/v1/productos/categorias` |
+| GET / POST / PUT {id} | `/api/v1/productos/medidas` |
 
 ### 📊 Inventario — `service-inventario` (8083)
 Entidad: `StockProducto` (productoId, cantidad, stockMinimo, stockMaximo)
 
 | Método | Ruta |
 |---|---|
-| GET / GET {id} / POST / PUT {id} | `/stock` |
+| GET / GET {id} / POST / PUT {id} | `/api/v1/stock` |
 
 ### 🚚 Proveedores — `service-proveedores` (8084)
 Entidades: `Proveedor` (rut, nombreEmpresa, razonSocial, direccion, contacto), `Contacto` (telefono, mail)
 
 | Método | Ruta |
 |---|---|
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/proveedores` |
-| GET | `/proveedores/contactos` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/proveedores` |
+| GET | `/api/v1/proveedores/contactos` |
 
 ### 🧾 Pedidos — `service-pedidos` (8085)
 Entidades: `Pedido` (clienteId, fechaPedido, fechaRetiro, estado, canalPedido, observacion, detallePedido), `DetallePedido` (productoId, cantidad, precioUnitario, subtotal)
 
 | Método | Ruta |
 |---|---|
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/pedidos` |
-| GET / GET {id} / POST / DELETE {id} | `/pedidos/detalles` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/pedidos` |
+| GET / GET {id} / POST / DELETE {id} | `/api/v1/pedidos/detalles` |
 
 ### 🛒 Compras — `service-compras` (8086)
 Entidades: `OrdenDeCompra` (proveedorId, staffId, fecha, estado), `DetalleCompra` (productoId, cantidad, precioUnitario, subtotal)
 
 | Método | Ruta |
 |---|---|
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/compras` |
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/compras/detalles` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/compras` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/compras/detalles` |
 
 ### 👔 Staff — `service-staff` (8087)
 Entidades: `Empleado` (rut, nombre, apellido, telefono, mail, fechaIngreso, fechaTermino, activo, usuarioId, cargo), `Cargo` (nombre, descripcion, activo)
 
 | Método | Ruta |
 |---|---|
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/empleados` |
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/empleados/cargos` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/empleados` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/empleados/cargos` |
 
 ### 💳 Pagos — `service-pagos` (8088)
 Entidades: `Pagos` (monto, idPedido, metodo), `MetodoPago` (nombre, descripcion)
 
 | Método | Ruta |
 |---|---|
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/pagos` |
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/pagos/metodos` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/pagos` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/pagos/metodos` |
 
 ### 🏷️ Promociones — `service-promociones` (8089)
 Entidades: `Promocion` (nombre, descripcion, tipoDescuento, valorDescuento, fechaInicio, fechaTermino, activo), `ProductoPromocion` (productoId, cantidadMinima, promocion)
 
 | Método | Ruta |
 |---|---|
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/promociones` |
-| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/promociones/productos` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/promociones` |
+| GET / GET {id} / POST / PUT {id} / DELETE {id} | `/api/v1/promociones/productos` |
 
 ---
 
@@ -238,6 +251,28 @@ http://localhost:9090/swagger-ui.html
 Desde el selector superior se puede cambiar entre: Servicio Clientes, Servicio Catálogo, Servicio Inventario, Servicio Proveedores, Servicio Pedidos, Servicio Staff, Servicio Pagos, Servicio Promociones y Servicio Compras.
 
 Cada microservicio también expone su propio Swagger individual en `http://localhost:{puerto}/swagger-ui.html`.
+
+---
+
+## 🌐 Integración con la página web
+
+El frontend (proyecto **Fullstack-II-Front-End**) consume esta API con `fetch`, siempre a través del Gateway:
+
+```
+http://localhost:9090/api/v1/...
+```
+
+- **CORS:** el Gateway permite los orígenes `http://localhost:9090` (Swagger), `http://127.0.0.1:5500` y `http://localhost:5500` (Live Server de VS Code) y `http://localhost:3000` / `http://127.0.0.1:3000` (frontend Next.js con `npm run dev`). Para otro puerto, agregarlo en `globalcors` de `api-gateway/src/main/resources/application.yml`.
+- El Gateway elimina el header `Origin` antes de reenviar la petición (`RemoveRequestHeader=Origin`), porque el `CorsConfig` de cada microservicio solo acepta `http://localhost:9090` y rechazaría la llamada.
+- **Flujo:** la web hace login en `/api/v1/auth/login`, guarda el JWT y lo envía en el header `Authorization: Bearer <token>` de cada petición. Según el rol del token muestra la tienda (cliente), el panel de ventas (vendedor) o el panel de administración.
+
+| Pantalla web | Endpoints que usa |
+|---|---|
+| Tienda (`productos.html`) | `GET /productos`, `GET /clientes/buscar`, `POST /clientes`, `POST /pedidos` |
+| Registro (`registro.html`) | `POST /auth/registrar`, `POST /auth/login`, `POST /clientes` |
+| Login (`login.html`) | `POST /auth/login` |
+| Panel vendedor (`vendedor.html`) | `GET /productos`, `GET /pedidos` |
+| Panel administrador (`admin.html`) | CRUD `/productos`, `GET /productos/categorias`, `GET /productos/medidas`, `GET/PUT/DELETE /pedidos`, `GET /admin/usuarios` |
 
 ---
 
@@ -258,20 +293,20 @@ Cada microservicio también expone su propio Swagger individual en `http://local
 
 **Registrar usuario**
 ```
-POST http://localhost:9090/auth/registrar
+POST http://localhost:9090/api/v1/auth/registrar
 {
-  "username": "staff.prueba",
+  "username": "cliente.prueba",
   "password": "Clave123",
-  "correo": "staff.prueba@becs.cl",
-  "roles": [ { "id": 1 } ]
+  "correo": "cliente.prueba@correo.cl"
 }
 ```
+El usuario queda con rol `CLIENTE`. Para probar como vendedor o administrador, usar los usuarios de `db_seguridad.sql` (por ejemplo `staff.becs` o `admin.becs`).
 
 **Login**
 ```
-POST http://localhost:9090/auth/login
+POST http://localhost:9090/api/v1/auth/login
 {
-  "username": "staff.prueba",
+  "username": "cliente.prueba",
   "password": "Clave123"
 }
 ```
@@ -283,20 +318,20 @@ Authorization: Bearer <token>
 ### Orden recomendado para evitar errores por IDs inexistentes
 
 1. Login → obtener token
-2. `POST /productos/categorias` y `POST /productos/medidas`
-3. `POST /productos`
-4. `POST /clientes`
-5. `POST /stock` (requiere un `productoId` existente)
-6. `POST /proveedores`
-7. `POST /empleados/cargos` y `POST /empleados`
-8. `POST /compras` (requiere `proveedorId` y `staffId` existentes)
-9. `POST /pedidos` (requiere `clienteId` y `productoId` existentes)
-10. `POST /pagos` (requiere `idPedido` existente)
-11. `POST /promociones` y `POST /promociones/productos`
+2. `POST /api/v1/productos/categorias` y `POST /api/v1/productos/medidas`
+3. `POST /api/v1/productos`
+4. `POST /api/v1/clientes`
+5. `POST /api/v1/stock` (requiere un `productoId` existente)
+6. `POST /api/v1/proveedores`
+7. `POST /api/v1/empleados/cargos` y `POST /api/v1/empleados`
+8. `POST /api/v1/compras` (requiere `proveedorId` y `staffId` existentes)
+9. `POST /api/v1/pedidos` (requiere `clienteId` y `productoId` existentes)
+10. `POST /api/v1/pagos` (requiere `idPedido` existente)
+11. `POST /api/v1/promociones` y `POST /api/v1/promociones/productos`
 
 ### Datos de prueba por servicio
 
-**1. Clientes** — `POST /clientes`
+**1. Clientes** — `POST /api/v1/clientes`
 ```json
 {
   "nombre": "Matias",
@@ -313,15 +348,15 @@ Authorization: Bearer <token>
 }
 ```
 
-**2. Catálogo** — `POST /productos/categorias`
+**2. Catálogo** — `POST /api/v1/productos/categorias`
 ```json
 { "nombre": "Productos Naturales Test 01", "descripcion": "Categoría de prueba" }
 ```
-`POST /productos/medidas`
+`POST /api/v1/productos/medidas`
 ```json
 { "nombre": "Bolsa 500 gramos Test 01", "abreviatura": "500g-T01" }
 ```
-`POST /productos`
+`POST /api/v1/productos`
 ```json
 {
   "nombre": "Mix Tropical Test 01",
@@ -332,12 +367,12 @@ Authorization: Bearer <token>
 }
 ```
 
-**3. Inventario** — `POST /stock` (requiere `productoId` existente)
+**3. Inventario** — `POST /api/v1/stock` (requiere `productoId` existente)
 ```json
 { "productoId": 3, "cantidad": 18000, "stockMinimo": 2000, "stockMaximo": 30000 }
 ```
 
-**4. Proveedores** — `POST /proveedores`
+**4. Proveedores** — `POST /api/v1/proveedores`
 ```json
 {
   "rut": "79.456.123-8",
@@ -351,11 +386,11 @@ Authorization: Bearer <token>
 }
 ```
 
-**5. Staff** — `POST /empleados/cargos`
+**5. Staff** — `POST /api/v1/empleados/cargos`
 ```json
 { "nombre": "Vendedor", "descripcion": "Atención de público y ventas en sucursal" }
 ```
-`POST /empleados`
+`POST /api/v1/empleados`
 ```json
 {
   "rut": "18.765.432-1",
@@ -368,7 +403,7 @@ Authorization: Bearer <token>
 }
 ```
 
-**6. Compras** — `POST /compras` (requiere `proveedorId` y `staffId` existentes)
+**6. Compras** — `POST /api/v1/compras` (requiere `proveedorId` y `staffId` existentes)
 ```json
 {
   "proveedorId": 1,
@@ -377,7 +412,7 @@ Authorization: Bearer <token>
   "estado": false
 }
 ```
-`POST /compras/detalles`
+`POST /api/v1/compras/detalles`
 ```json
 {
   "productoId": 3,
@@ -388,7 +423,7 @@ Authorization: Bearer <token>
 }
 ```
 
-**7. Pedidos** — `POST /pedidos` (requiere `clienteId` y `productoId` existentes)
+**7. Pedidos** — `POST /api/v1/pedidos` (requiere `clienteId` y `productoId` existentes)
 ```json
 {
   "clienteId": 1,
@@ -406,16 +441,16 @@ Authorization: Bearer <token>
 }
 ```
 
-**8. Pagos** — `POST /pagos/metodos`
+**8. Pagos** — `POST /api/v1/pagos/metodos`
 ```json
 { "nombre": "Transferencia", "descripcion": "Transferencia electrónica" }
 ```
-`POST /pagos` (requiere `idPedido` existente)
+`POST /api/v1/pagos` (requiere `idPedido` existente)
 ```json
 { "monto": 20370, "idPedido": 1, "metodo": { "id": 1 } }
 ```
 
-**9. Promociones** — `POST /promociones`
+**9. Promociones** — `POST /api/v1/promociones`
 ```json
 {
   "nombre": "Descuento Fiestas Patrias",
@@ -427,7 +462,7 @@ Authorization: Bearer <token>
   "activo": true
 }
 ```
-`POST /promociones/productos`
+`POST /api/v1/promociones/productos`
 ```json
 { "productoId": 3, "cantidadMinima": 2, "promocion": { "id": 1 } }
 ```

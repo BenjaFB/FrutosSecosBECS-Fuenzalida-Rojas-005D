@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/clientes/direcciones")
+@RequestMapping("/api/v1/clientes/direcciones")
 @Tag(name = "Direcciones", description = "Operaciones relacionadas a las direcciones")
 @CrossOrigin(origins = "*") 
 public class DireccionController 

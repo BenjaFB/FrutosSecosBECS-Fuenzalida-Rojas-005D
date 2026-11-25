@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/pagos/metodos")
+@RequestMapping("/api/v1/pagos/metodos")
 @Tag(name = "Pagos", description = "Operaciones relacionadas a los metodos de pago")
 @CrossOrigin("*")
 public class MetodoPagoController 

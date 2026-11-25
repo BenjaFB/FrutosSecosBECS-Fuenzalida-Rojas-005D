@@ -15,7 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/empleados/cargos")
+@RequestMapping("/api/v1/empleados/cargos")
 @Tag(name = "Cargos", description = "Operaciones relacionadas a los cargos posibles del negocio")
 @CrossOrigin(origins = "*")
 public class CargoController {

@@ -13,7 +13,7 @@ import com.becs.service_usuarios_auth.model.Usuario;
 import com.becs.service_usuarios_auth.service.AuthService;
 
 @RestController
-@RequestMapping("/admin")
+@RequestMapping("/api/v1/admin")
 public class AdminController 
 {
     @Autowired

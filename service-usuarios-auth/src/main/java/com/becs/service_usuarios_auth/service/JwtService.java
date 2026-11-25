@@ -16,7 +16,8 @@ public class JwtService
 {
     @Value("${jwt.secret}")
     private String secreto;
-    public String generarToken(String username, List<String> roles)
+    // El token incluye el correo para que la web pueda buscar los datos del cliente
+    public String generarToken(String username, String correo, List<String> roles)
     {
         
 
@@ -24,6 +25,7 @@ public class JwtService
         return Jwts.builder()
         .setSubject(username)
         .claim("roles", roles)
+        .claim("correo", correo)
         .setIssuedAt(new Date())
         .setExpiration(new Date(System.currentTimeMillis()+ dosHorasMilisegundos))
         .signWith(Keys.hmacShaKeyFor(secreto.getBytes()),SignatureAlgorithm.HS256)

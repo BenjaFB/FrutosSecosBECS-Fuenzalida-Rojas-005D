@@ -39,31 +39,27 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/pagos/**"
-                        ).hasAnyAuthority(
-                                "CLIENTE", "STAFF", "ADMIN", "OWNER"
-                        )
+                                "/api/v1/pagos/**"
+                        ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/pagos/**"
-                        ).hasAnyAuthority(
-                                "CLIENTE", "STAFF", "ADMIN", "OWNER"
-                        )
+                                "/api/v1/pagos/**"
+                        ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.PUT,
-                                "/pagos/**"
-                        ).hasAnyAuthority("STAFF", "ADMIN", "OWNER")
+                                "/api/v1/pagos/**"
+                        ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.PATCH,
-                                "/pagos/**"
-                        ).hasAnyAuthority("STAFF", "ADMIN", "OWNER")
+                                "/api/v1/pagos/**"
+                        ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.DELETE,
-                                "/pagos/**"
+                                "/api/v1/pagos/**"
                         ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .anyRequest().authenticated()

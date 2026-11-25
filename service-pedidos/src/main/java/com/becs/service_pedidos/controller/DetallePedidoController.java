@@ -20,7 +20,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@RequestMapping("/pedidos/detalles")
+@RequestMapping("/api/v1/pedidos/detalles")
 @Tag(name = "Detalles", description = "Operaciones relacionadas a los detalles de los pedidos")
 @CrossOrigin(origins = "*") 
 public class DetallePedidoController 

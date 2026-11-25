@@ -73,7 +73,7 @@ public class OrdenDeCompraService
         if(orden.getProveedorId() != null){
             Object datosProveedor = webClientBuilder.build()
                 .get()
-                .uri("http://localhost:8084/proveedores/" + orden.getProveedorId())
+                .uri("http://localhost:8084/api/v1/proveedores/" + orden.getProveedorId())
                 .retrieve()
                 .bodyToMono(Object.class)
                 .block();
@@ -87,7 +87,7 @@ public class OrdenDeCompraService
         if(orden.getStaffId() != null){
             Object datosStaff = webClientBuilder.build()
                 .get()
-                .uri("http://localhost:8087/empleados/" + orden.getStaffId())
+                .uri("http://localhost:8087/api/v1/empleados/" + orden.getStaffId())
                 .retrieve()
                 .bodyToMono(Object.class)
                 .block();
@@ -105,7 +105,7 @@ public class OrdenDeCompraService
         if(detalle.getProductoId() != null){
             Object datosProducto = webClientBuilder.build()
                 .get()
-                .uri("http://localhost:8082/productos/" + detalle.getProductoId())
+                .uri("http://localhost:8082/api/v1/productos/" + detalle.getProductoId())
                 .retrieve()
                 .bodyToMono(Object.class)
                 .block();
@@ -176,7 +176,7 @@ public class OrdenDeCompraService
             try {
                 Object producto = webClientBuilder.build()
                     .get()
-                    .uri("http://localhost:8082/productos/" + detalleCompra.getProductoId())
+                    .uri("http://localhost:8082/api/v1/productos/" + detalleCompra.getProductoId())
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();
@@ -194,7 +194,7 @@ public class OrdenDeCompraService
             try {
                 Object proveedor = webClientBuilder.build()
                     .get()
-                    .uri("http://localhost:8084/proveedores/" + ordenDeCompra.getProveedorId())
+                    .uri("http://localhost:8084/api/v1/proveedores/" + ordenDeCompra.getProveedorId())
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();
@@ -212,7 +212,7 @@ public class OrdenDeCompraService
             try {
                 Object staff = webClientBuilder.build()
                     .get()
-                    .uri("http://localhost:8087/empleados/" + ordenDeCompra.getStaffId())
+                    .uri("http://localhost:8087/api/v1/empleados/" + ordenDeCompra.getStaffId())
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();

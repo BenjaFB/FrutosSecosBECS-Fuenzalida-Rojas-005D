@@ -39,27 +39,27 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/empleados/**"
+                                "/api/v1/empleados/**"
                         ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/empleados/**"
+                                "/api/v1/empleados/**"
                         ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.PUT,
-                                "/empleados/**"
+                                "/api/v1/empleados/**"
                         ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.PATCH,
-                                "/empleados/**"
+                                "/api/v1/empleados/**"
                         ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.DELETE,
-                                "/empleados/**"
+                                "/api/v1/empleados/**"
                         ).hasAuthority("OWNER")
 
                         .anyRequest().authenticated()

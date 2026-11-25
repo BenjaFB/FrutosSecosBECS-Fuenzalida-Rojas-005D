@@ -30,9 +30,9 @@ public class SecurityConfig
     {
         return http.csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-            .requestMatchers("/auth/**").permitAll()
+            .requestMatchers("/api/v1/auth/**").permitAll()
             .requestMatchers("/swagger-ui/**","/v3/api-docs/**").permitAll()
-            .requestMatchers("/admin/**").hasAnyAuthority("ADMIN", "OWNER")
+            .requestMatchers("/api/v1/admin/**").hasAnyAuthority("ADMIN", "OWNER")
             .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthConverter())))

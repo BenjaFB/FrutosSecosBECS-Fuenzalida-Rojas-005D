@@ -71,7 +71,7 @@ public class PromocionService
         {
             Object datosProducto = webClientBuilder.build()
                     .get()
-                    .uri("http://localhost:8082/productos/" + productoPromocion.getProductoId())
+                    .uri("http://localhost:8082/api/v1/productos/" + productoPromocion.getProductoId())
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();
@@ -96,7 +96,7 @@ public class PromocionService
             try {
                 Object producto = webClientBuilder.build()
                     .get()
-                    .uri("http://localhost:8082/productos/" + productoPromocion.getProductoId())
+                    .uri("http://localhost:8082/api/v1/productos/" + productoPromocion.getProductoId())
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();

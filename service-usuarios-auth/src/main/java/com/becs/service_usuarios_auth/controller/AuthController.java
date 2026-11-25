@@ -16,7 +16,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/v1/auth")
 @Tag(name = "Autenticacion", description = "Endpoints para registro y login de usuarios")
 public class AuthController 
 {
@@ -28,7 +28,18 @@ public class AuthController
     @PostMapping("/registrar")
     public ResponseEntity<String> registrar(@RequestBody Usuario usuario)
     {
-        return ResponseEntity.ok(authService.registrar(usuario));
+        try
+        {
+            return ResponseEntity.status(HttpStatus.CREATED).body(authService.registrar(usuario));
+        }
+        catch (IllegalArgumentException e)
+        {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+        catch (IllegalStateException e)
+        {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
     }
 
     @Operation(summary = "Iniciar sesion", description = "Retorna el Token JWT si las credenciales son validas")

@@ -26,6 +26,11 @@ public class ClienteService
         return clienteRepository.findAll();
     }
 
+    public Optional<Cliente> buscarClientePorMail(String mail)
+    {
+        return clienteRepository.findFirstByMailIgnoreCase(mail == null ? "" : mail.trim());
+    }
+
     public Optional<Cliente> buscarClientePorId(Long id)
     {
         return clienteRepository.findById(id);

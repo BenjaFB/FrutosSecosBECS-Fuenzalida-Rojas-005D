@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/promociones")
+@RequestMapping("/api/v1/promociones")
 @Tag(name = "promociones", description = "Operacion relacionadas con las promociones")
 @CrossOrigin(origins = "*")
 public class PromocionController 

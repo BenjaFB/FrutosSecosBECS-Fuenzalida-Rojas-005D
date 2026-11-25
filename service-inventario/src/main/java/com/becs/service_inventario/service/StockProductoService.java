@@ -54,7 +54,7 @@ public class StockProductoService
         if(stockProducto.getProductoId() != null){
             Object datosProducto = webClientBuilder.build()
                 .get()
-                .uri("http://localhost:8082/productos/" + stockProducto.getProductoId())
+                .uri("http://localhost:8082/api/v1/productos/" + stockProducto.getProductoId())
                 .retrieve()
                 .bodyToMono(Object.class)
                 .block();
@@ -78,7 +78,7 @@ public class StockProductoService
             try{
                 Object producto = webClientBuilder.build()
                     .get()
-                    .uri("http://localhost:8082/productos/" + stockProducto.getProductoId())
+                    .uri("http://localhost:8082/api/v1/productos/" + stockProducto.getProductoId())
                     .retrieve()
                     .bodyToMono(Object.class)
                     .block();

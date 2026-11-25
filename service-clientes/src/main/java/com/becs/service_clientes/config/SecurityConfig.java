@@ -37,31 +37,31 @@ public class SecurityConfig {
                                 "/clientes-service/v3/api-docs"
                         ).permitAll()
 
-                        .requestMatchers(HttpMethod.GET, "/clientes/**")
-                        .hasAnyAuthority("STAFF", "ADMIN", "OWNER")
+                        // listados completos: solo personal
+                        .requestMatchers(HttpMethod.GET, "/api/v1/clientes", "/api/v1/clientes/direcciones/**")
+                        .hasAnyAuthority("ADMIN", "OWNER")
 
-                        .requestMatchers(HttpMethod.POST, "/clientes/**")
-                        .hasAnyAuthority(
-                                "CLIENTE", "STAFF", "ADMIN", "OWNER"
-                        )
+                        // un cliente puede ver su propio registro (el controller verifica
+                        // que el correo del token coincida)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/clientes/**")
+                        .hasAnyAuthority("CLIENTE", "STAFF", "ADMIN", "OWNER")
+
+                        .requestMatchers(HttpMethod.POST, "/api/v1/clientes/**")
+                        .hasAnyAuthority("CLIENTE", "ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.PUT,
-                                "/clientes/**"
-                        ).hasAnyAuthority(
-                                "CLIENTE", "STAFF", "ADMIN", "OWNER"
-                        )
+                                "/api/v1/clientes/**"
+                        ).hasAnyAuthority("CLIENTE", "ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.PATCH,
-                                "/clientes/**"
-                        ).hasAnyAuthority(
-                                "CLIENTE", "STAFF", "ADMIN", "OWNER"
-                        )
+                                "/api/v1/clientes/**"
+                        ).hasAnyAuthority("CLIENTE", "ADMIN", "OWNER")
 
                         .requestMatchers(
                                 HttpMethod.DELETE,
-                                "/clientes/**"
+                                "/api/v1/clientes/**"
                         ).hasAnyAuthority("ADMIN", "OWNER")
 
                         .anyRequest().authenticated()
